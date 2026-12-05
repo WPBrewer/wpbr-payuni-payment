@@ -1115,8 +1115,8 @@ msgid "PAYUNi Notify of an older payment attempt shows it was paid, and the orde
 msgstr "PAYUNi 舊付款序號的 Notify 顯示已付款，但訂單已經付款完成，顧客可能重複付款。未變更任何資料，請確認後視需要退還重複的款項。"
 
 #: src/Api/PaymentResponse.php
-msgid "PAYUNi Notify of an older payment attempt shows it was paid, but the latest payment attempt is still waiting for payment. The order was not completed and nothing was changed. Please verify this trade on the PAYUNi merchant site, then update the order status manually or refund."
-msgstr "PAYUNi 舊付款序號的 Notify 顯示已付款，但最新一次付款還在等待付款。訂單未完成，也未變更任何資料。請到 PAYUNi 商店後台確認這筆交易後，手動變更訂單狀態或退款。"
+msgid "PAYUNi Notify of an older payment attempt shows it was paid, but the latest payment attempt is still waiting for payment. The order was not completed and nothing was changed. Please check the order on this site and the trade on the PAYUNi merchant site, then update the order status manually or refund."
+msgstr "PAYUNi 舊付款序號的 Notify 顯示已付款，但最新一次付款還在等待付款。訂單未完成，也未變更任何資料。請至網站和 PAYUNi 商店後台確認後，手動變更訂單狀態或退款。"
 
 #: src/Api/PaymentResponse.php
 msgid "PAYUNi Notify of an older payment attempt was received. Nothing was changed."

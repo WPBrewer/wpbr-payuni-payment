@@ -516,7 +516,7 @@ class PaymentResponse {
 				$message = __( 'PAYUNi Notify of an older payment attempt shows it was paid, and the order is already paid. The customer may have paid twice. Nothing was changed. Please check and refund the duplicate payment if needed.', 'wpbr-payuni-payment' );
 			} else {
 				$case    = 'paid_not_completed';
-				$message = __( 'PAYUNi Notify of an older payment attempt shows it was paid, but the latest payment attempt is still waiting for payment. The order was not completed and nothing was changed. Please verify this trade on the PAYUNi merchant site, then update the order status manually or refund.', 'wpbr-payuni-payment' );
+				$message = __( 'PAYUNi Notify of an older payment attempt shows it was paid, but the latest payment attempt is still waiting for payment. The order was not completed and nothing was changed. Please check the order on this site and the trade on the PAYUNi merchant site, then update the order status manually or refund.', 'wpbr-payuni-payment' );
 			}
 		} else {
 			$case    = '' !== $trade_status ? $trade_status : (string) ( $decrypted_info['Status'] ?? '' );

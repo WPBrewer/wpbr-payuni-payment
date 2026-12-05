@@ -421,7 +421,9 @@ class PaymentResponse {
 	}
 
 	/**
-	 * Compare PAYUNi TradeAmt with WooCommerce order total.
+	 * Compare PAYUNi TradeAmt with the amount sent for this order.
+	 *
+	 * Uses the same calculation as the payment request (PayuniPayment::get_trade_amount()).
 	 *
 	 * @param \WC_Order  $order     The order.
 	 * @param mixed|null $trade_amt Trade amount from PAYUNi.
@@ -432,7 +434,7 @@ class PaymentResponse {
 		if ( null === $trade_amt || '' === $trade_amt ) {
 			return false;
 		}
-		return (int) round( (float) $order->get_total() ) === (int) round( (float) $trade_amt );
+		return PayuniPayment::get_trade_amount( $order ) === (int) round( (float) $trade_amt );
 	}
 
 	/**

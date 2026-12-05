@@ -45,7 +45,7 @@ class PaymentRequest {
 			array(
 				'MerID'        => $this->gateway->get_merchant_id(),
 				'MerTradeNo'   => PayuniPayment::build_payuni_order_no( $order->get_id() ),
-				'TradeAmt'     => (int) $order->get_total(),
+				'TradeAmt'     => PayuniPayment::get_trade_amount( $order ),
 				'ProdDesc'     => implode( ';', $prod_desc ),
 				'ReturnURL'    => $this->gateway->return_url, // 前景通知網址付款完成返回指定網址 (感謝頁面).
 				'NotifyURL'    => $this->gateway->notify_url, // 幕後.

@@ -519,6 +519,20 @@ class PayuniPayment {
 	}
 
 	/**
+	 * Get the integer trade amount sent to PAYUNi for an order.
+	 *
+	 * PAYUNi only accepts integer TWD amounts. Decimals are dropped (same as 1.8.1).
+	 * Use this for both the payment request and TradeAmt validation so they always match.
+	 *
+	 * @param \WC_Order $order The order.
+	 *
+	 * @return int
+	 */
+	public static function get_trade_amount( $order ) {
+		return (int) floor( (float) $order->get_total() );
+	}
+
+	/**
 	 * Build payuni order no
 	 *
 	 * @param int $order_id The order id.

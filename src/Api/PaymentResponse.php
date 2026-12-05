@@ -31,7 +31,6 @@ class PaymentResponse {
 		self::get_instance();
 		add_action( 'woocommerce_api_payuni_payment', array( self::get_instance(), 'payuni_receive_notify' ), 10 );
 		add_action( 'woocommerce_api_payuni_return', array( self::get_instance(), 'payuni_receive_response_frontend' ), 20 );
-		add_action( 'woocommerce_thankyou', array( self::get_instance(), 'maybe_query_on_thankyou' ), 5 );
 		add_filter( 'woocommerce_thankyou_order_received_text', array( self::get_instance(), 'filter_thankyou_confirming_text' ), 20, 2 );
 		add_action( 'wp_enqueue_scripts', array( self::get_instance(), 'maybe_enqueue_order_status_poll' ) );
 		add_action( 'wp_ajax_payuni_order_status', array( self::get_instance(), 'ajax_order_status' ) );
@@ -105,7 +104,7 @@ class PaymentResponse {
 
 		$query_result = PaymentRequest::query( $woo_order_id, false, $decrypted_info['MerTradeNo'] ?? '' );
 		if ( false === $query_result ) {
-			$order->add_order_note( __( 'PAYUNi Notify received but trade/query failed. Order status was not changed. Please check manually or wait for thankyou query.', 'wpbr-payuni-payment' ) );
+			$order->add_order_note( __( 'PAYUNi Notify received but trade/query failed. Order status was not changed. Please click "Query" on the order admin page to verify, then update the order status manually.', 'wpbr-payuni-payment' ) );
 			PayuniPayment::log( sprintf( 'PAYUNi Notify: query failed for order %s. Status not changed.', $woo_order_id ), 'warning' );
 			return;
 		}
@@ -203,7 +202,7 @@ class PaymentResponse {
 			PayuniPayment::log( sprintf( 'PAYUNi Return: Order %s already paid. Just add note and log.', $woo_order_id ) );
 		} else {
 			// Store payment details (e.g. ATM virtual account) without changing WC order status.
-			// Never persist TradeStatus=PAID from Return — that would block Notify from completing payment.
+			// Never persist TradeStatus=PAID from Return — Return is not trusted for paid status, and PAID meta makes the auto-cancel schedule skip the order.
 			self::save_payuni_order_data( $order, $decrypted_info, false );
 			do_action( 'wpbr_payuni_on_order_status_updated', $order );
 		}
@@ -212,22 +211,6 @@ class PaymentResponse {
 		exit;
 
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
-	}
-
-	/**
-	 * Query PAYUNi on thankyou when Notify is late or earlier query failed.
-	 *
-	 * @param int $order_id The order id.
-	 *
-	 * @return void
-	 */
-	public function maybe_query_on_thankyou( $order_id ) {
-		$order = wc_get_order( $order_id );
-		if ( ! $order ) {
-			return;
-		}
-
-		self::try_complete_from_query( $order, true );
 	}
 
 	/**
@@ -341,111 +324,12 @@ class PaymentResponse {
 			wp_send_json_error( null, 400 );
 		}
 
-		if ( $order->needs_payment() ) {
-			// Silent progress notes to avoid spamming order notes every 3 seconds.
-			self::try_complete_from_query( $order, false );
-			$order = wc_get_order( $order_id );
-		}
-
+		// Read-only: only report WooCommerce order state. Never query PAYUNi here; Notify updates the order.
 		wp_send_json_success(
 			array(
-				'needs_payment' => $order ? $order->needs_payment() : true,
+				'needs_payment' => $order->needs_payment(),
 			)
 		);
-	}
-
-	/**
-	 * Query PAYUNi and complete the order when TradeStatus is paid.
-	 *
-	 * @param \WC_Order $order            The order.
-	 * @param bool      $add_progress_note Whether to note non-paid query results (thankyou first load).
-	 *
-	 * @return bool True when the order is paid after this call.
-	 */
-	public static function try_complete_from_query( $order, $add_progress_note = false ) {
-		if ( ! $order instanceof \WC_Order ) {
-			return false;
-		}
-
-		$payment_method = $order->get_payment_method();
-		if ( ! isset( PayuniPayment::$allowed_payments[ $payment_method ] ) ) {
-			return false;
-		}
-
-		if ( $order->is_paid() ) {
-			return true;
-		}
-
-		if ( ! in_array( $order->get_status(), array( 'pending', 'on-hold' ), true ) ) {
-			return false;
-		}
-
-		$query_result = PaymentRequest::query( $order->get_id(), false );
-		if ( false === $query_result ) {
-			PayuniPayment::log( sprintf( 'PAYUNi thankyou/poll query failed for order %s.', $order->get_id() ) );
-			return false;
-		}
-
-		$trade_status = isset( $query_result['TradeStatus'] ) ? (string) $query_result['TradeStatus'] : '';
-
-		if ( $add_progress_note || TradeStatus::PAID === $trade_status ) {
-			$order->add_order_note(
-				sprintf(
-					/* translators: %s: query TradeStatus */
-					__( 'PAYUNi thankyou query. TradeStatus: %s', 'wpbr-payuni-payment' ),
-					$trade_status
-				)
-			);
-		}
-
-		if ( ! self::is_trade_amount_valid( $order, $query_result['TradeAmt'] ?? null ) ) {
-			$order->add_order_note(
-				sprintf(
-					/* translators: 1: query TradeAmt 2: order total */
-					__( 'PAYUNi thankyou query rejected: TradeAmt (%1$s) does not match order total (%2$s).', 'wpbr-payuni-payment' ),
-					isset( $query_result['TradeAmt'] ) ? $query_result['TradeAmt'] : '',
-					$order->get_total()
-				)
-			);
-			return false;
-		}
-
-		if ( ! self::is_payment_method_bound( $order, $query_result ) ) {
-			self::reject_payment_method_mismatch( $order, 'thankyou query', $query_result );
-			return false;
-		}
-
-		$info_for_update = array(
-			'Status'      => 'SUCCESS',
-			'Message'     => '',
-			'MerTradeNo'  => $query_result['MerTradeNo'],
-			'TradeNo'     => $query_result['TradeNo'],
-			'TradeStatus' => $query_result['TradeStatus'],
-			'TradeAmt'    => $query_result['TradeAmt'] ?? '',
-			'PaymentType' => $query_result['PaymentType'] ?? '',
-		);
-
-		if ( ! empty( $query_result['OffPayNo'] ) ) {
-			$info_for_update['PayNo'] = $query_result['OffPayNo'];
-		}
-		if ( ! empty( $query_result['OffChannel'] ) ) {
-			if ( '3' === (string) ( $query_result['PaymentType'] ?? '' ) ) {
-				$info_for_update['Store'] = $query_result['OffChannel'];
-			} else {
-				$info_for_update['BankType'] = $query_result['OffChannel'];
-			}
-		}
-		if ( ! empty( $query_result['OffExpireTime'] ) ) {
-			$info_for_update['ExpireDate'] = $query_result['OffExpireTime'];
-		}
-		if ( ! empty( $query_result['PaymentDay'] ) && '0000-00-00 00:00:00' !== $query_result['PaymentDay'] ) {
-			$info_for_update['PayTime'] = $query_result['PaymentDay'];
-		}
-
-		self::update_order_meta_and_order_status( $order, $info_for_update );
-
-		$order = wc_get_order( $order->get_id() );
-		return $order && $order->is_paid();
 	}
 
 	/**
@@ -544,7 +428,7 @@ class PaymentResponse {
 	 *
 	 * @return bool
 	 */
-	private static function is_trade_amount_valid( $order, $trade_amt ) {
+	public static function is_trade_amount_valid( $order, $trade_amt ) {
 		if ( null === $trade_amt || '' === $trade_amt ) {
 			return false;
 		}
@@ -614,7 +498,7 @@ class PaymentResponse {
 	 * Reject callback when PaymentType does not match order gateway.
 	 *
 	 * @param \WC_Order $order   The order.
-	 * @param string    $context Notify|Return|thankyou query|Notify query.
+	 * @param string    $context Notify|Return|Notify query.
 	 * @param array     $data    Payload with PaymentType.
 	 *
 	 * @return void
@@ -695,7 +579,7 @@ class PaymentResponse {
 		$order->update_meta_data( OrderMeta::TRADE_AMOUNT, $decrypted_info['TradeAmt'] ?? '' );
 		$order->update_meta_data( OrderMeta::PAY_TYPE, $pay_type );
 
-		// Return must not persist PAID; Notify/thankyou query are the source of truth for paid status.
+		// Return must not persist PAID; Notify (confirmed by trade/query) is the only source of truth for paid status.
 		if ( $persist_paid_status || TradeStatus::PAID !== $trade_status ) {
 			$order->update_meta_data( OrderMeta::TRADE_STATUS, $trade_status );
 		}

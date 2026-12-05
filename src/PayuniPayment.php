@@ -24,6 +24,7 @@ use WPBrewer\Payuni\Payment\Gateways\LinePay;
 use WPBrewer\Payuni\Payment\Gateways\SamsungPay;
 use WPBrewer\Payuni\Payment\Settings\SettingsTab;
 use WPBrewer\Payuni\Payment\Utils\OrderMeta;
+use WPBrewer\Payuni\Payment\Utils\PayType;
 use WPBrewer\Payuni\Payment\Utils\TradeStatus;
 
 /**
@@ -286,10 +287,18 @@ class PayuniPayment {
 		$request                 = new PaymentRequest();
 		try {
 
-			if ( $request->query( $order->get_id() ) !== false ) {
+			$query_result = $request->query( $order->get_id() );
+			if ( false !== $query_result ) {
+				$message = __( 'PAYUNi Query Successfully', 'wpbr-payuni-payment' );
+
+				// Paid: only save TradeNo and payment data. Order status is left for staff to change manually.
+				if ( TradeStatus::PAID === (string) ( $query_result['TradeStatus'] ?? '' ) ) {
+					$message = self::save_paid_query_result( $order, $query_result );
+				}
+
 				$return = array(
 					'success' => true,
-					'message' => __( 'PAYUNi Query Successfully', 'wpbr-payuni-payment' ),
+					'message' => $message,
 				);
 				wp_send_json( $return );
 			} else {
@@ -310,6 +319,110 @@ class PayuniPayment {
 			wp_send_json( $return );
 
 		}
+	}
+
+	/**
+	 * Save TradeNo and payment data from a paid admin query result. Never changes order status.
+	 *
+	 * Checks run in order (amount, payment method, transaction id). If any check fails,
+	 * nothing is written (no meta, no transaction id); only an order note is added.
+	 *
+	 * @param \WC_Order $order        The order.
+	 * @param array     $query_result Query result from PaymentRequest::query().
+	 *
+	 * @return string Message shown to the admin.
+	 */
+	private static function save_paid_query_result( $order, $query_result ) {
+		$trade_no     = (string) ( $query_result['TradeNo'] ?? '' );
+		$mer_trade_no = (string) ( $query_result['MerTradeNo'] ?? '' );
+		$trade_amt    = $query_result['TradeAmt'] ?? null;
+		$pay_type     = $query_result['PaymentType'] ?? null;
+
+		// C: amount mismatch.
+		if ( ! PaymentResponse::is_trade_amount_valid( $order, $trade_amt ) ) {
+			$order->add_order_note(
+				sprintf(
+					/* translators: 1: PAYUNi TradeAmt 2: order total */
+					__( 'PAYUNi query shows paid, but TradeAmt (%1$s) does not match order total (%2$s). Payment data was not saved. Please verify manually.', 'wpbr-payuni-payment' ),
+					esc_html( (string) $trade_amt ),
+					$order->get_total()
+				)
+			);
+			return __( 'PAYUNi query shows paid, but the amount does not match. Payment data was not saved. Please check the order notes.', 'wpbr-payuni-payment' );
+		}
+
+		// D: payment method mismatch. Query result has no AuthType, so credit-family gateways cannot be told apart.
+		if ( ! PayType::matches_order_payment_method( $order, $pay_type ) ) {
+			$order->add_order_note(
+				sprintf(
+					/* translators: 1: PAYUNi PaymentType 2: WooCommerce payment method */
+					__( 'PAYUNi query shows paid, but PaymentType (%1$s) does not match order payment method (%2$s). Payment data was not saved. Please verify manually.', 'wpbr-payuni-payment' ),
+					esc_html( (string) $pay_type ),
+					esc_html( $order->get_payment_method() )
+				)
+			);
+			return __( 'PAYUNi query shows paid, but the payment method does not match. Payment data was not saved. Please check the order notes.', 'wpbr-payuni-payment' );
+		}
+
+		// E: order already has a different transaction id. Keep existing transaction id and UNi number untouched.
+		$current_transaction_id = (string) $order->get_transaction_id();
+		if ( '' !== $current_transaction_id && $current_transaction_id !== $trade_no ) {
+			$order->add_order_note(
+				sprintf(
+					/* translators: 1: existing transaction id 2: PAYUNi TradeNo (UNi number) from query */
+					__( 'PAYUNi query shows paid, but the existing transaction ID (%1$s) differs from the queried UNi number (%2$s). Payment data was not saved. Please verify manually.', 'wpbr-payuni-payment' ),
+					esc_html( $current_transaction_id ),
+					esc_html( $trade_no )
+				)
+			);
+			return __( 'PAYUNi query shows paid, but the transaction ID does not match. Payment data was not saved. Please check the order notes.', 'wpbr-payuni-payment' );
+		}
+
+		if ( '' === $current_transaction_id && '' !== $trade_no ) {
+			$order->set_transaction_id( $trade_no );
+		}
+
+		// Writes payment meta and saves the order (including the transaction id above). Status is not changed.
+		self::update_order_meta_from_query( $order, $query_result );
+
+		$uni_no_line = __( 'UNi number:', 'wpbr-payuni-payment' ) . ' ' . esc_html( $trade_no );
+
+		// B: order is already paid.
+		if ( $order->is_paid() ) {
+			$status_name = wc_get_order_status_name( $order->get_status() );
+			$order->add_order_note(
+				sprintf(
+					/* translators: %s: current order status name */
+					__( 'PAYUNi query confirmed payment. The order status is already "%s", so the order status was not updated; only payment data was updated.', 'wpbr-payuni-payment' ),
+					esc_html( $status_name )
+				) . '<br>' . $uni_no_line
+			);
+			return sprintf(
+				/* translators: %s: current order status name */
+				__( 'PAYUNi query confirmed payment. The order status is already "%s", so the order status was not updated; only payment data was updated.', 'wpbr-payuni-payment' ),
+				$status_name
+			);
+		}
+
+		// A: paid at PAYUNi, order not yet paid in WooCommerce.
+		$details = array(
+			$uni_no_line,
+			__( 'MerTradeNo:', 'wpbr-payuni-payment' ) . ' ' . esc_html( $mer_trade_no ),
+			__( 'Amount:', 'wpbr-payuni-payment' ) . ' ' . esc_html( (string) $trade_amt ),
+			__( 'Payment type:', 'wpbr-payuni-payment' ) . ' ' . esc_html( PayType::get_name( $pay_type ) ),
+		);
+
+		// Use PaymentDay from the query directly: update_order_meta_from_query() only stores pay time for ATM / CVS.
+		$payment_day = (string) ( $query_result['PaymentDay'] ?? '' );
+		if ( '' !== $payment_day && '0000-00-00 00:00:00' !== $payment_day ) {
+			$details[] = __( 'Pay time:', 'wpbr-payuni-payment' ) . ' ' . esc_html( $payment_day );
+		}
+
+		$order->add_order_note(
+			__( 'PAYUNi query confirmed payment. TradeNo and payment data were saved, but the order status was not changed. Please verify and update the order status manually.', 'wpbr-payuni-payment' ) . '<br>' . implode( '<br>', $details )
+		);
+
+		return __( 'PAYUNi query confirmed payment. TradeNo and payment data were saved. The order status was not changed; please update it manually.', 'wpbr-payuni-payment' );
 	}
 
 	/**

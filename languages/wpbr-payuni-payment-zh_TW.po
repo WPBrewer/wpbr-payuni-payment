@@ -969,8 +969,8 @@ msgid "PAYUNi Return rejected: TradeAmt (%1$s) does not match order total (%2$s)
 msgstr "PAYUNi Return 已拒絕：TradeAmt（%1$s）與訂單總額（%2$s）不符。"
 
 #: src/Api/PaymentResponse.php
-msgid "PAYUNi Notify received but trade/query failed. Order status was not changed. Please check manually or wait for thankyou query."
-msgstr "已收到 PAYUNi Notify，但 trade/query 失敗，訂單狀態未變更。請手動確認，或等待感謝頁面查詢補救。"
+msgid "PAYUNi Notify received but trade/query failed. Order status was not changed. Please click \"Query\" on the order admin page to verify, then update the order status manually."
+msgstr "PAYUNi Notify 已收到，但交易查詢失敗，訂單狀態未變更。請在後台訂單頁按「查詢」確認後，手動變更訂單狀態。"
 
 #. translators: %s: query TradeStatus
 #: src/Api/PaymentResponse.php
@@ -981,16 +981,6 @@ msgstr "PAYUNi Notify 查詢已確認。TradeStatus：%s"
 #: src/Api/PaymentResponse.php
 msgid "PAYUNi Notify query rejected: TradeAmt (%1$s) does not match order total (%2$s)."
 msgstr "PAYUNi Notify 查詢已拒絕：TradeAmt（%1$s）與訂單總額（%2$s）不符。"
-
-#. translators: %s: query TradeStatus
-#: src/Api/PaymentResponse.php
-msgid "PAYUNi thankyou query. TradeStatus: %s"
-msgstr "PAYUNi 感謝頁面查詢。TradeStatus：%s"
-
-#. translators: 1: query TradeAmt 2: order total
-#: src/Api/PaymentResponse.php
-msgid "PAYUNi thankyou query rejected: TradeAmt (%1$s) does not match order total (%2$s)."
-msgstr "PAYUNi 感謝頁面查詢已拒絕：TradeAmt（%1$s）與訂單總額（%2$s）不符。"
 
 #. translators: 1: context 2: PAYUNi PaymentType 3: WooCommerce payment method
 #: src/Api/PaymentResponse.php
@@ -1019,3 +1009,51 @@ msgstr "未知錯誤"
 #: src/Api/PaymentResponse.php
 msgid "PAYUNi %1$s rejected: invalid HashInfo (possible forgery). MerTradeNo: %2$s, claimed TradeStatus: %3$s, HashInfo: %4$s…"
 msgstr "PAYUNi %1$s 已拒絕：HashInfo 無效（可能為偽造）。商店訂單編號：%2$s，宣稱的 TradeStatus：%3$s，HashInfo：%4$s…"
+
+#. translators: 1: PAYUNi TradeAmt 2: order total
+#: src/PayuniPayment.php
+msgid "PAYUNi query shows paid, but TradeAmt (%1$s) does not match order total (%2$s). Payment data was not saved. Please verify manually."
+msgstr "PAYUNi 查詢顯示已付款，但交易金額（%1$s）與訂單總額（%2$s）不符，未寫入付款資料，請人工確認。"
+
+#: src/PayuniPayment.php
+msgid "PAYUNi query shows paid, but the amount does not match. Payment data was not saved. Please check the order notes."
+msgstr "PAYUNi 查詢顯示已付款，但金額不符，未寫入付款資料，請查看訂單備註。"
+
+#. translators: 1: PAYUNi PaymentType 2: WooCommerce payment method
+#: src/PayuniPayment.php
+msgid "PAYUNi query shows paid, but PaymentType (%1$s) does not match order payment method (%2$s). Payment data was not saved. Please verify manually."
+msgstr "PAYUNi 查詢顯示已付款，但付款方式（%1$s）與訂單付款方式（%2$s）不符，未寫入付款資料，請人工確認。"
+
+#: src/PayuniPayment.php
+msgid "PAYUNi query shows paid, but the payment method does not match. Payment data was not saved. Please check the order notes."
+msgstr "PAYUNi 查詢顯示已付款，但付款方式不符，未寫入付款資料，請查看訂單備註。"
+
+#. translators: 1: existing transaction id 2: PAYUNi TradeNo (UNi number) from query
+#: src/PayuniPayment.php
+msgid "PAYUNi query shows paid, but the existing transaction ID (%1$s) differs from the queried UNi number (%2$s). Payment data was not saved. Please verify manually."
+msgstr "PAYUNi 查詢顯示已付款，但訂單既有交易編號（%1$s）與查詢到的 UNi 序號（%2$s）不同，未寫入付款資料，請人工確認。"
+
+#: src/PayuniPayment.php
+msgid "PAYUNi query shows paid, but the transaction ID does not match. Payment data was not saved. Please check the order notes."
+msgstr "PAYUNi 查詢顯示已付款，但交易編號不符，未寫入付款資料，請查看訂單備註。"
+
+#. translators: %s: current order status name
+#: src/PayuniPayment.php
+msgid "PAYUNi query confirmed payment. The order status is already \"%s\", so the order status was not updated; only payment data was updated."
+msgstr "PAYUNi 查詢確認已付款。訂單狀態已是「%s」，不更新訂單狀態，僅更新付款資料。"
+
+#: src/PayuniPayment.php
+msgid "PAYUNi query confirmed payment. TradeNo and payment data were saved, but the order status was not changed. Please verify and update the order status manually."
+msgstr "PAYUNi 查詢確認已付款，已寫入交易編號與付款資料，訂單狀態未變更，請確認後手動變更訂單狀態。"
+
+#: src/PayuniPayment.php
+msgid "PAYUNi query confirmed payment. TradeNo and payment data were saved. The order status was not changed; please update it manually."
+msgstr "PAYUNi 查詢確認已付款，已寫入交易編號與付款資料。訂單狀態未變更，請手動變更。"
+
+#: src/PayuniPayment.php
+msgid "Amount:"
+msgstr "金額:"
+
+#: src/PayuniPayment.php
+msgid "Pay time:"
+msgstr "付款時間:"

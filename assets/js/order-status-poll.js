@@ -1,6 +1,6 @@
 /**
- * Poll PAYUNi order status on the order-received page while awaiting payment.
- * Keeps thankyou countdown in sync and reloads once payment is confirmed.
+ * Poll WooCommerce order status (needs_payment) on the order-received page while awaiting payment.
+ * Does not query PAYUNi; only Notify updates the order. Reloads once the order no longer needs payment.
  *
  * @package payuni
  */

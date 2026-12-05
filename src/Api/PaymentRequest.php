@@ -20,6 +20,13 @@ defined( 'ABSPATH' ) || exit;
 class PaymentRequest {
 
 	/**
+	 * PAYUNi trade/query status when no trade matches the MerTradeNo.
+	 *
+	 * @var string
+	 */
+	const QUERY_NOT_FOUND_STATUS = 'QUERY03001';
+
+	/**
 	 * The gateway instance
 	 *
 	 * @var \WC_Payment_Gateway
@@ -385,6 +392,84 @@ class PaymentRequest {
 			PayuniPayment::log( 'PAYUNi query failed. Status:' . $result['Status'] . ', Message:' . $decrypted['Message'] );
 			return false;
 		}
+	}
+
+	/**
+	 * Query one PAYUNi trade by MerTradeNo without reading or changing any order.
+	 *
+	 * Unlike query(), this tells "PAYUNi has no such trade" apart from a failed query,
+	 * so callers can decide safely whether an order was never paid.
+	 *
+	 * @param string $mer_trade_no The MerTradeNo, e.g. "123-2".
+	 * @param int    $timeout      Request timeout in seconds.
+	 *
+	 * @return array|\WP_Error Trade data (MerTradeNo, TradeNo, TradeStatus, TradeAmt, PaymentType, PaymentDay),
+	 *                         or WP_Error with code payuni_query_not_found or payuni_query_failed.
+	 */
+	public static function query_trade( $mer_trade_no, $timeout = 10 ) {
+		$test_mode = wc_string_to_bool( get_option( 'payuni_payment_testmode_enabled' ) );
+		$mer_id    = $test_mode ? get_option( 'payuni_payment_merchant_id_test' ) : get_option( 'payuni_payment_merchant_id' );
+
+		$encrypted_info = PayuniPayment::encrypt(
+			array(
+				'MerID'      => $mer_id,
+				'MerTradeNo' => $mer_trade_no,
+				'Timestamp'  => time(),
+			)
+		);
+
+		$url      = $test_mode ? 'https://sandbox-api.payuni.com.tw/api/trade/query' : 'https://api.payuni.com.tw/api/trade/query';
+		$response = wp_remote_post(
+			$url,
+			array(
+				'httpversion' => '1.1',
+				'timeout'     => $timeout,
+				'body'        => array(
+					'MerID'       => $mer_id,
+					'Version'     => '2.0',
+					'EncryptInfo' => $encrypted_info,
+					'HashInfo'    => PayuniPayment::hash_info( $encrypted_info ),
+				),
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			PayuniPayment::log( sprintf( 'PAYUNi query_trade %s failed: %s', $mer_trade_no, $response->get_error_message() ), 'warning' );
+			return new \WP_Error( 'payuni_query_failed', $response->get_error_message() );
+		}
+
+		$result = json_decode( wp_remote_retrieve_body( $response ), true );
+		$status = ( is_array( $result ) && isset( $result['Status'] ) ) ? (string) $result['Status'] : '';
+
+		if ( self::QUERY_NOT_FOUND_STATUS === $status ) {
+			PayuniPayment::log( sprintf( 'PAYUNi query_trade %s: no such trade (%s).', $mer_trade_no, $status ) );
+			return new \WP_Error( 'payuni_query_not_found', $status );
+		}
+
+		if ( 'SUCCESS' !== $status || empty( $result['EncryptInfo'] ) ) {
+			$reason = '' === $status ? 'empty or invalid response' : 'Status: ' . $status;
+			PayuniPayment::log( sprintf( 'PAYUNi query_trade %s failed: %s', $mer_trade_no, $reason ), 'warning' );
+			return new \WP_Error( 'payuni_query_failed', $reason );
+		}
+
+		$decrypted = PayuniPayment::decrypt( $result['EncryptInfo'] );
+		$row       = ( isset( $decrypted['Result'][0] ) && is_array( $decrypted['Result'][0] ) ) ? $decrypted['Result'][0] : array();
+
+		if ( empty( $row ) || (string) ( $row['MerTradeNo'] ?? '' ) !== (string) $mer_trade_no ) {
+			PayuniPayment::log( sprintf( 'PAYUNi query_trade %s failed: SUCCESS without matching Result data.', $mer_trade_no ), 'warning' );
+			return new \WP_Error( 'payuni_query_failed', 'SUCCESS without matching Result data' );
+		}
+
+		PayuniPayment::log( sprintf( 'PAYUNi query_trade %s: TradeStatus %s.', $mer_trade_no, $row['TradeStatus'] ?? '' ) );
+
+		return array(
+			'MerTradeNo'  => (string) $row['MerTradeNo'],
+			'TradeNo'     => (string) ( $row['TradeNo'] ?? '' ),
+			'TradeStatus' => (string) ( $row['TradeStatus'] ?? '' ),
+			'TradeAmt'    => (string) ( $row['TradeAmt'] ?? '' ),
+			'PaymentType' => (string) ( $row['PaymentType'] ?? '' ),
+			'PaymentDay'  => (string) ( $row['PaymentDay'] ?? '' ),
+		);
 	}
 
 	/**

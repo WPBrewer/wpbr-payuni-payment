@@ -148,6 +148,7 @@ class PayuniPayment {
 		OrderList::init();
 		OrderMetaBoxes::init();
 		PaymentResponse::init();
+		HoldStockGuard::init();
 
 		add_action( 'payuni_cancel_expired_order', array( self::get_instance(), 'handle_cancel_expired_order' ) );
 		add_action( 'wpbr_payuni_on_order_status_updated', array( self::get_instance(), 'handle_order_expiry_schedule' ) );

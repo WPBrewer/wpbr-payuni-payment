@@ -11,6 +11,7 @@ use WPBrewer\Payuni\Payment\PayuniPayment;
 use WPBrewer\Payuni\Payment\Utils\OrderMeta;
 use WPBrewer\Payuni\Payment\Utils\PayType;
 use WPBrewer\Payuni\Payment\Utils\SingletonTrait;
+use WPBrewer\Payuni\Payment\Utils\StaffNotifier;
 use WPBrewer\Payuni\Payment\Utils\TradeStatus;
 
 defined( 'ABSPATH' ) || exit;
@@ -104,8 +105,12 @@ class PaymentResponse {
 
 		$query_result = PaymentRequest::query( $woo_order_id, false, $decrypted_info['MerTradeNo'] ?? '' );
 		if ( false === $query_result ) {
-			$order->add_order_note( __( 'PAYUNi Notify received but trade/query failed. Order status was not changed. Please click "Query" on the order admin page to verify, then update the order status manually.', 'wpbr-payuni-payment' ) );
+			$failed_note = __( 'PAYUNi Notify received but trade/query failed. Order status was not changed. Please click "Query" on the order admin page to verify, then update the order status manually.', 'wpbr-payuni-payment' );
+			$order->add_order_note( $failed_note );
 			PayuniPayment::log( sprintf( 'PAYUNi Notify: query failed for order %s. Status not changed.', $woo_order_id ), 'warning' );
+			if ( StaffNotifier::mark_once( $order, 'notify_query_failed' ) ) {
+				StaffNotifier::send( $order, array( $failed_note ) );
+			}
 			return;
 		}
 

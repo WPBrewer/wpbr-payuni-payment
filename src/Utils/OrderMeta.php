@@ -52,4 +52,7 @@ class OrderMeta {
 
     const PLUGIN_VERSION       = '_wpbr_payuni_upp_plugin_version'; // 外掛版本.
 
+    const PAYUNI_ORDER_SERIAL  = '_payuni_order_serial_no'; // 最新一次跳轉 PAYUNi 的付款序號（MerTradeNo = 訂單號-序號）.
+    const STAFF_NOTIFIED       = '_wpbr_payuni_staff_notified'; // 已寄信通知客服的原因（陣列，同一原因只通知一次）.
+
 }

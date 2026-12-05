@@ -1057,3 +1057,50 @@ msgstr "金額:"
 #: src/PayuniPayment.php
 msgid "Pay time:"
 msgstr "付款時間:"
+
+#: src/Settings/SettingsTab.php
+msgid "Notification Emails"
+msgstr "通知信箱"
+
+#: src/Settings/SettingsTab.php
+msgid "When a PAYUNi order needs a manual check (for example, PAYUNi shows it as paid but Notify was not received, or a PAYUNi query failed), a notice is sent to these addresses. Separate multiple addresses with commas. Leave empty to send no email."
+msgstr "當 PAYUNi 訂單需要人工確認時（例如 PAYUNi 顯示已付款但未收到 Notify，或 PAYUNi 查詢失敗），會寄送通知到這些信箱。多組信箱請用逗號分隔，留空則不寄信。"
+
+#. translators: 1: Site name 2: Order number
+#: src/Utils/StaffNotifier.php
+msgid "[%1$s] PAYUNi order #%2$s needs a manual check"
+msgstr "[%1$s] PAYUNi 訂單 #%2$s 需要人工確認"
+
+#. translators: %s: Order status
+#: src/Utils/StaffNotifier.php
+msgid "Order status: %s"
+msgstr "訂單狀態：%s"
+
+#. translators: %s: Order edit URL
+#: src/Utils/StaffNotifier.php
+msgid "Order: %s"
+msgstr "訂單：%s"
+
+#: src/HoldStockGuard.php
+msgid "No such trade"
+msgstr "查無此交易"
+
+#. translators: 1: MerTradeNo 2: error message
+#: src/HoldStockGuard.php
+msgid "PAYUNi query failed before the hold stock timeout cancellation (MerTradeNo: %1$s, %2$s). The order was not cancelled and will be checked again later. Please verify the payment manually."
+msgstr "PAYUNi 在保留庫存逾時取消前查詢失敗（商店訂單編號：%1$s，%2$s），訂單未取消，稍後會再檢查。請手動確認付款狀態。"
+
+#. translators: 1: MerTradeNo 2: PAYUNi TradeNo (UNi number) 3: Trade amount
+#: src/HoldStockGuard.php
+msgid "PAYUNi shows this order was paid (MerTradeNo: %1$s, UNi number: %2$s, amount: %3$s), but Notify has not been received. The order was not cancelled by the hold stock timeout and its status was not changed. Please click \"Query\" on the order admin page to verify, then update the order status manually."
+msgstr "PAYUNi 顯示此訂單已付款（商店訂單編號：%1$s，UNi 序號：%2$s，金額：%3$s），但尚未收到 Notify。訂單未因保留庫存逾時而取消，訂單狀態也未變更。請在後台訂單頁按「查詢」確認後，手動變更訂單狀態。"
+
+#. translators: 1: MerTradeNo 2: Trade status name 3: Trade status code
+#: src/HoldStockGuard.php
+msgid "PAYUNi trade result is not final yet (MerTradeNo: %1$s, trade status: %2$s (%3$s)). The order was not cancelled by the hold stock timeout and will be checked again later. Please verify the payment manually."
+msgstr "PAYUNi 交易結果尚未確定（商店訂單編號：%1$s，交易狀態：%2$s（%3$s）），訂單未因保留庫存逾時而取消，稍後會再檢查。請手動確認付款狀態。"
+
+#. translators: %s: Query result of each PAYUNi payment attempt
+#: src/HoldStockGuard.php
+msgid "PAYUNi query before the hold stock timeout cancellation found no paid trade: %s"
+msgstr "PAYUNi 於保留庫存逾時取消前查詢，沒有已付款的交易：%s"

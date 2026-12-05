@@ -1063,8 +1063,8 @@ msgid "Notification Emails"
 msgstr "通知信箱"
 
 #: src/Settings/SettingsTab.php
-msgid "When a PAYUNi order needs a manual check (for example, PAYUNi shows it as paid but Notify was not received, or a PAYUNi query failed), a notice is sent to these addresses. Separate multiple addresses with commas. Leave empty to send no email."
-msgstr "當 PAYUNi 訂單需要人工確認時（例如 PAYUNi 顯示已付款但未收到 Notify，或 PAYUNi 查詢失敗），會寄送通知到這些信箱。多組信箱請用逗號分隔，留空則不寄信。"
+msgid "When a PAYUNi order needs a manual check (for example, PAYUNi shows it as paid but Notify was not received, a PAYUNi query failed, or a Notify of an older payment attempt was received), a notice is sent to these addresses. Separate multiple addresses with commas. Leave empty to send no email."
+msgstr "當 PAYUNi 訂單需要人工確認時（例如 PAYUNi 顯示已付款但未收到 Notify、PAYUNi 查詢失敗，或收到舊付款序號的 Notify），會寄送通知到這些信箱。多組信箱請用逗號分隔，留空則不寄信。"
 
 #. translators: 1: Site name 2: Order number
 #: src/Utils/StaffNotifier.php
@@ -1104,3 +1104,20 @@ msgstr "PAYUNi 交易結果尚未確定（商店訂單編號：%1$s，交易狀�
 #: src/HoldStockGuard.php
 msgid "PAYUNi query before the hold stock timeout cancellation found no paid trade: %s"
 msgstr "PAYUNi 於保留庫存逾時取消前查詢，沒有已付款的交易：%s"
+
+#. translators: 1: MerTradeNo 2: PAYUNi TradeNo (UNi number) 3: Trade status or error 4: Trade amount 5: Latest MerTradeNo
+#: src/Api/PaymentResponse.php
+msgid "MerTradeNo: %1$s, UNi number: %2$s, result: %3$s, amount: %4$s. Latest payment attempt: %5$s."
+msgstr "商店訂單編號：%1$s，UNi 序號：%2$s，結果：%3$s，金額：%4$s。最新一次付款：%5$s。"
+
+#: src/Api/PaymentResponse.php
+msgid "PAYUNi Notify of an older payment attempt shows it was paid, and the order is already paid. The customer may have paid twice. Nothing was changed. Please check and refund the duplicate payment if needed."
+msgstr "PAYUNi 舊付款序號的 Notify 顯示已付款，但訂單已經付款完成，顧客可能重複付款。未變更任何資料，請確認後視需要退還重複的款項。"
+
+#: src/Api/PaymentResponse.php
+msgid "PAYUNi Notify of an older payment attempt shows it was paid, but the latest payment attempt is still waiting for payment. The order was not completed and nothing was changed. Please verify this trade on the PAYUNi merchant site, then update the order status manually or refund."
+msgstr "PAYUNi 舊付款序號的 Notify 顯示已付款，但最新一次付款還在等待付款。訂單未完成，也未變更任何資料。請到 PAYUNi 商店後台確認這筆交易後，手動變更訂單狀態或退款。"
+
+#: src/Api/PaymentResponse.php
+msgid "PAYUNi Notify of an older payment attempt was received. Nothing was changed."
+msgstr "收到 PAYUNi 舊付款序號的 Notify，未變更任何資料。"

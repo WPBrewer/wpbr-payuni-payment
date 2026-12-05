@@ -146,7 +146,7 @@ class SettingsTab extends \WC_Settings_Page {
 					'type'        => 'text',
 					'default'     => get_option( 'admin_email' ),
 					'placeholder' => 'name@example.com, name2@example.com',
-					'desc'        => __( 'When a PAYUNi order needs a manual check (for example, PAYUNi shows it as paid but Notify was not received, or a PAYUNi query failed), a notice is sent to these addresses. Separate multiple addresses with commas. Leave empty to send no email.', 'wpbr-payuni-payment' ),
+					'desc'        => __( 'When a PAYUNi order needs a manual check (for example, PAYUNi shows it as paid but Notify was not received, a PAYUNi query failed, or a Notify of an older payment attempt was received), a notice is sent to these addresses. Separate multiple addresses with commas. Leave empty to send no email.', 'wpbr-payuni-payment' ),
 					'id'          => 'payuni_payment_notify_emails',
 					'css'         => 'min-width: 400px;',
 				),

@@ -579,6 +579,23 @@ class PayuniPayment {
 	}
 
 	/**
+	 * Parse the payment serial from a MerTradeNo ("orderId-serial").
+	 *
+	 * @param string $payuni_order_no The PAYUNi MerTradeNo.
+	 *
+	 * @return int|null The serial, or null when the MerTradeNo has no serial (older format).
+	 */
+	public static function parse_payuni_order_serial( $payuni_order_no ) {
+		$parts = explode( '-', (string) $payuni_order_no );
+
+		if ( 2 !== count( $parts ) || ! ctype_digit( $parts[1] ) ) {
+			return null;
+		}
+
+		return (int) $parts[1];
+	}
+
+	/**
 	 * Get refund api url by payment method.
 	 *
 	 * @param string $payment_method The payment method id.

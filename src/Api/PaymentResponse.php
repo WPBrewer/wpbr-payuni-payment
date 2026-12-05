@@ -66,6 +66,12 @@ class PaymentResponse {
 			return;
 		}
 
+		// Notify of an older payment attempt: change nothing, only add a note and email the staff.
+		if ( self::is_old_serial( $order, $decrypted_info['MerTradeNo'] ?? '' ) ) {
+			self::handle_old_serial_notify( $order, $decrypted_info );
+			return;
+		}
+
 		// Gateway error / decline (e.g. UPP02102) — no PaymentType/TradeStatus; do not treat as binding mismatch.
 		if ( ! self::is_upp_success( $decrypted_info ) ) {
 			self::handle_gateway_error_callback( $order, 'Notify', $decrypted_info );
@@ -451,6 +457,79 @@ class PaymentResponse {
 	 */
 	private static function is_upp_success( $data ) {
 		return isset( $data['Status'] ) && 'SUCCESS' === (string) $data['Status'];
+	}
+
+	/**
+	 * Whether a MerTradeNo belongs to an older payment attempt than the latest redirect.
+	 *
+	 * @param \WC_Order $order        The order.
+	 * @param string    $mer_trade_no MerTradeNo from PAYUNi.
+	 *
+	 * @return bool False when the serial cannot be determined.
+	 */
+	private static function is_old_serial( $order, $mer_trade_no ) {
+		$serial = PayuniPayment::parse_payuni_order_serial( $mer_trade_no );
+		$latest = absint( $order->get_meta( OrderMeta::PAYUNI_ORDER_SERIAL ) );
+
+		return null !== $serial && $latest > 0 && $serial < $latest;
+	}
+
+	/**
+	 * Handle a Notify of an older payment attempt.
+	 *
+	 * Does not change the order status, payment meta, transaction id or PAYUNI_ORDER_NO.
+	 * Adds a note and emails the staff once per MerTradeNo and status.
+	 *
+	 * @param \WC_Order $order          The order.
+	 * @param array     $decrypted_info Decrypted Notify payload.
+	 *
+	 * @return void
+	 */
+	private static function handle_old_serial_notify( $order, $decrypted_info ) {
+		self::add_callback_order_note( $order, 'Notify', $decrypted_info );
+
+		$mer_trade_no = (string) ( $decrypted_info['MerTradeNo'] ?? '' );
+		$trade_no     = (string) ( $decrypted_info['TradeNo'] ?? '' );
+		$trade_amt    = (string) ( $decrypted_info['TradeAmt'] ?? '' );
+		$trade_status = isset( $decrypted_info['TradeStatus'] ) ? (string) $decrypted_info['TradeStatus'] : '';
+		$latest       = $order->get_id() . '-' . absint( $order->get_meta( OrderMeta::PAYUNI_ORDER_SERIAL ) );
+
+		if ( ! self::is_upp_success( $decrypted_info ) ) {
+			$result = sprintf( '%s (%s)', $decrypted_info['Message'] ?? '', $decrypted_info['Status'] ?? '' );
+		} else {
+			$result = sprintf( '%s (%s)', TradeStatus::get_name( $trade_status, $order->get_payment_method() ), $trade_status );
+		}
+
+		$details = sprintf(
+			/* translators: 1: MerTradeNo 2: PAYUNi TradeNo (UNi number) 3: Trade status or error 4: Trade amount 5: Latest MerTradeNo */
+			__( 'MerTradeNo: %1$s, UNi number: %2$s, result: %3$s, amount: %4$s. Latest payment attempt: %5$s.', 'wpbr-payuni-payment' ),
+			$mer_trade_no,
+			$trade_no,
+			$result,
+			$trade_amt,
+			$latest
+		);
+
+		if ( self::is_upp_success( $decrypted_info ) && TradeStatus::PAID === $trade_status ) {
+			if ( $order->is_paid() ) {
+				$case    = 'paid_twice';
+				$message = __( 'PAYUNi Notify of an older payment attempt shows it was paid, and the order is already paid. The customer may have paid twice. Nothing was changed. Please check and refund the duplicate payment if needed.', 'wpbr-payuni-payment' );
+			} else {
+				$case    = 'paid_not_completed';
+				$message = __( 'PAYUNi Notify of an older payment attempt shows it was paid, but the latest payment attempt is still waiting for payment. The order was not completed and nothing was changed. Please verify this trade on the PAYUNi merchant site, then update the order status manually or refund.', 'wpbr-payuni-payment' );
+			}
+		} else {
+			$case    = '' !== $trade_status ? $trade_status : (string) ( $decrypted_info['Status'] ?? '' );
+			$message = __( 'PAYUNi Notify of an older payment attempt was received. Nothing was changed.', 'wpbr-payuni-payment' );
+		}
+
+		$order->add_order_note( $message . ' ' . $details );
+		PayuniPayment::log( sprintf( 'PAYUNi Notify: older payment attempt %s (latest %s) for order %s, nothing changed.', $mer_trade_no, $latest, $order->get_id() ) );
+
+		// Email once per attempt and case; a later "paid twice" still emails after "paid, not completed".
+		if ( StaffNotifier::mark_once( $order, 'old_serial_notify:' . $mer_trade_no . ':' . $case ) ) {
+			StaffNotifier::send( $order, array( $message, $details ) );
+		}
 	}
 
 	/**

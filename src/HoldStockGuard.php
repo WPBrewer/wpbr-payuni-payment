@@ -137,7 +137,7 @@ class HoldStockGuard {
 					self::REASON_PAID,
 					sprintf(
 						/* translators: 1: MerTradeNo 2: PAYUNi TradeNo (UNi number) 3: Trade amount */
-						__( 'PAYUNi shows this order was paid (MerTradeNo: %1$s, UNi number: %2$s, amount: %3$s), but Notify has not been received. The order was not cancelled by the hold stock timeout and its status was not changed. Please click "Query" on the order admin page to verify, then update the order status manually.', 'wpbr-payuni-payment' ),
+						__( 'PAYUNi shows this order was paid (MerTradeNo: %1$s, UNi number: %2$s, amount: %3$s), but Notify has not been received. The order was not cancelled by the hold stock timeout and its status was not changed. Please check the order on this site and the trade on the PAYUNi merchant site, then update the order status manually.', 'wpbr-payuni-payment' ),
 						$mer_trade_no,
 						$trade['TradeNo'],
 						$trade['TradeAmt']

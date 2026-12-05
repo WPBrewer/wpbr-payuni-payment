@@ -1092,8 +1092,8 @@ msgstr "PAYUNi 在保留庫存逾時取消前查詢失敗（商店訂單編號�
 
 #. translators: 1: MerTradeNo 2: PAYUNi TradeNo (UNi number) 3: Trade amount
 #: src/HoldStockGuard.php
-msgid "PAYUNi shows this order was paid (MerTradeNo: %1$s, UNi number: %2$s, amount: %3$s), but Notify has not been received. The order was not cancelled by the hold stock timeout and its status was not changed. Please click \"Query\" on the order admin page to verify, then update the order status manually."
-msgstr "PAYUNi 顯示此訂單已付款（商店訂單編號：%1$s，UNi 序號：%2$s，金額：%3$s），但尚未收到 Notify。訂單未因保留庫存逾時而取消，訂單狀態也未變更。請在後台訂單頁按「查詢」確認後，手動變更訂單狀態。"
+msgid "PAYUNi shows this order was paid (MerTradeNo: %1$s, UNi number: %2$s, amount: %3$s), but Notify has not been received. The order was not cancelled by the hold stock timeout and its status was not changed. Please check the order on this site and the trade on the PAYUNi merchant site, then update the order status manually."
+msgstr "PAYUNi 顯示此訂單已付款（商店訂單編號：%1$s，UNi 序號：%2$s，金額：%3$s），但尚未收到 Notify。訂單未因保留庫存逾時而取消，訂單狀態也未變更。請至網站和 PAYUNi 商店後台確認後，手動變更訂單狀態。"
 
 #. translators: 1: MerTradeNo 2: Trade status name 3: Trade status code
 #: src/HoldStockGuard.php

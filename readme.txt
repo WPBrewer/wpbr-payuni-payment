@@ -2,9 +2,9 @@
 Contributors: wpbrewer, bluestan
 Tags: WooCommerce, PAYUNi, taiwan, payment, payment gateway
 Requires at least: 5.9
-Tested up to: 6.8
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.2
+Stable tag: 1.9.0
 License: GPLv2 or later.
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -59,6 +59,17 @@ For more information, please refer to the [PAYUNi website](https://www.payuni.co
 [PAYUNi Terms of Service](https://www.payuni.com.tw/terms).
 
 == Changelog ==
+
+= 1.9.0 - 2026/12/07 =
+
+* ADD - Click to Pay payment method, with refund support.
+* ADD - Notification Emails setting. Staff get an email when a PAYUNi order needs a manual check.
+* ADD - Query PAYUNi before WooCommerce hold stock cancels an unpaid order. Paid or uncertain orders are kept, with an order note and email.
+* UPDATE - Only Notify changes the order status. The thank you page, order status polling and the admin Query button no longer change it.
+* UPDATE - A Notify for an older payment attempt of the same order no longer changes the order. An order note and email are added instead.
+* UPDATE - Logs and query order notes keep only the needed PAYUNi fields. Card data, email and payment codes are no longer recorded.
+* UPDATE - Debug log is off by default. If you enabled it before, please check the setting and delete old PAYUNi logs in WooCommerce > Status > Logs.
+* FIX - Duplicate payment complete from the thank you page query added in 1.8.2.
 
 = 1.8.2 - 2026/11/14 =
 

@@ -19,6 +19,7 @@ class AuthType {
 	const GOOGLEPAY   = '5'; // Google Pay.
 	const SAMSUNGPAY  = '6'; // Samsung Pay.
 	const UNIPAY      = '7'; // 銀聯
+	const CLICKTOPAY  = '8'; // Click to Pay.
 
     public static function get_type( $type ) {
         switch ( $type ) {
@@ -36,6 +37,8 @@ class AuthType {
                 return 'Samsung Pay';
             case self::UNIPAY:
                 return '銀聯';
+            case self::CLICKTOPAY:
+                return 'Click to Pay';
             default:
                 return '未知的授權類型';
         }

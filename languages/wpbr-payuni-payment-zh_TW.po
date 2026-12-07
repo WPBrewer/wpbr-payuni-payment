@@ -1121,3 +1121,7 @@ msgstr "PAYUNi 舊付款序號的 Notify 顯示已付款，但最新一次付款
 #: src/Api/PaymentResponse.php
 msgid "PAYUNi Notify of an older payment attempt was received. Nothing was changed."
 msgstr "收到 PAYUNi 舊付款序號的 Notify，未變更任何資料。"
+
+#: includes/settings/ClickToPaySetting.php src/Gateways/ClickToPay.php
+msgid "PAYUNi Click to Pay Payment"
+msgstr "PAYUNi Click to Pay"

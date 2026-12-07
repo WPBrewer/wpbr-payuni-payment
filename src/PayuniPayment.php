@@ -9,6 +9,7 @@ use WPBrewer\Payuni\Payment\Api\PaymentResponse;
 use WPBrewer\Payuni\Payment\Gateways\Aftee;
 use WPBrewer\Payuni\Payment\Gateways\ApplePay;
 use WPBrewer\Payuni\Payment\Gateways\Atm;
+use WPBrewer\Payuni\Payment\Gateways\ClickToPay;
 use WPBrewer\Payuni\Payment\Gateways\Credit;
 use WPBrewer\Payuni\Payment\Gateways\CreditInstallment3;
 use WPBrewer\Payuni\Payment\Gateways\CreditInstallment6;
@@ -164,6 +165,7 @@ class PayuniPayment {
 			SamsungPay::GATEWAY_ID     => '\WPBrewer\Payuni\Payment\Gateways\SamsungPay',
 			LinePay::GATEWAY_ID        => '\WPBrewer\Payuni\Payment\Gateways\LinePay',
 			CreditUnionPay::GATEWAY_ID => '\WPBrewer\Payuni\Payment\Gateways\CreditUnionPay',
+			ClickToPay::GATEWAY_ID     => '\WPBrewer\Payuni\Payment\Gateways\ClickToPay',
 		);
 
 		$number_of_payments = get_option( 'payuni_payment_installment_number_of_payments', array() );

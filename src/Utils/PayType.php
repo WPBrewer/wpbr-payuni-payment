@@ -10,6 +10,7 @@ namespace WPBrewer\Payuni\Payment\Utils;
 use WPBrewer\Payuni\Payment\Gateways\Aftee;
 use WPBrewer\Payuni\Payment\Gateways\ApplePay;
 use WPBrewer\Payuni\Payment\Gateways\Atm;
+use WPBrewer\Payuni\Payment\Gateways\ClickToPay;
 use WPBrewer\Payuni\Payment\Gateways\Credit;
 use WPBrewer\Payuni\Payment\Gateways\CreditUnionPay;
 use WPBrewer\Payuni\Payment\Gateways\Cvs;
@@ -123,6 +124,8 @@ class PayType {
 				return SamsungPay::GATEWAY_ID === $gateway_id;
 			case AuthType::UNIPAY:
 				return CreditUnionPay::GATEWAY_ID === $gateway_id;
+			case AuthType::CLICKTOPAY:
+				return ClickToPay::GATEWAY_ID === $gateway_id;
 			case AuthType::ONE:
 			case AuthType::POINT:
 				return Credit::GATEWAY_ID === $gateway_id;
@@ -147,6 +150,7 @@ class PayType {
 				GooglePay::GATEWAY_ID,
 				SamsungPay::GATEWAY_ID,
 				CreditUnionPay::GATEWAY_ID,
+				ClickToPay::GATEWAY_ID,
 			),
 			true
 		) ) {

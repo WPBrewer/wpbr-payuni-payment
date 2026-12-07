@@ -19,7 +19,7 @@ This plugin integrates with PAYUNi's UNiPaypage (UPP/整合式支付頁) service
 
 * Integrate with PAYUNi's UNiPaypage(UPP) service
 * Support Language setting for UNiPaypage
-* Support refund on backend (Credit Payment、Installment payment、Apple Pay、Google Pay、Samsung Pay)
+* Support refund on backend (Credit Payment、Installment payment、Apple Pay、Google Pay、Samsung Pay、Click to Pay)
 * Support E-Invoice feature
 * Compatible with High-Performance Order Storage (HPOS)
 
@@ -27,7 +27,7 @@ This plugin integrates with PAYUNi's UNiPaypage (UPP/整合式支付頁) service
 
 * Credit Card payment
 * Credit Card installment payment (Could enable/disable for different installments)
-* Apple Pay、Google Pay、Samsung Pay
+* Apple Pay、Google Pay、Samsung Pay、Click to Pay
 * LINE Pay
 * AFTEE payment (AFTEE先享後付)
 * ATM Virtual Account payment

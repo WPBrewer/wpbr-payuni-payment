@@ -711,7 +711,7 @@ class PayuniPayment {
 	 *
 	 * @return string e.g. "Status=SUCCESS, MerTradeNo=123-1, TradeNo=1796613588107537189, TradeStatus=1".
 	 */
-	public static function get_loggable_payload( $data, $fields = array( 'Status', 'Message', 'MerTradeNo', 'TradeNo', 'TradeStatus', 'PaymentType', 'TradeAmt', 'CloseStatus' ) ) {
+	public static function get_loggable_payload( $data, $fields = array( 'Status', 'Message', 'MerTradeNo', 'TradeNo', 'TradeStatus', 'PaymentType', 'TradeAmt', 'AuthType', 'CloseStatus' ) ) {
 		if ( ! is_array( $data ) ) {
 			return '(none)';
 		}

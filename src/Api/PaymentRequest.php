@@ -70,7 +70,7 @@ class PaymentRequest {
 
 		$encrypt_info = apply_filters( 'payuni_upp_transaction_args_data', $encrypt_info, $order );
 
-		PayuniPayment::log( 'request encrypt info:' . wc_print_r( $encrypt_info, true ) );
+		PayuniPayment::log( 'PAYUNi payment request: ' . PayuniPayment::get_loggable_payload( $encrypt_info ) );
 
 		$encrypted_info = PayuniPayment::encrypt( $encrypt_info );
 
@@ -101,8 +101,6 @@ class PaymentRequest {
 			<?php
 			$fields = $this->get_transaction_args( $order );
 
-			PayuniPayment::log( 'request transaction args:' . wc_print_r( $fields, true ) );
-
 			foreach ( $fields as $key => $value ) {
 				echo '<input type="hidden" name="' . esc_html( $key ) . '" value="' . esc_html( $value ) . '">';
 			}
@@ -111,7 +109,7 @@ class PaymentRequest {
 			<?php
 
 		} catch ( \Exception $e ) {
-			PayuniPayment::log( $e->getMessage() . ' ' . $e->getTraceAsString() );
+			PayuniPayment::log( 'PAYUNi payment request failed: ' . $e->getMessage(), 'error' );
 		}
 	}
 
@@ -227,7 +225,7 @@ class PaymentRequest {
 			);
 		}
 
-		PayuniPayment::log( 'encrypt_info:' . wc_print_r( $encrypt_info, true ) );
+		PayuniPayment::log( 'PAYUNi refund request: ' . PayuniPayment::get_loggable_payload( $encrypt_info ) );
 
 		$encrypted_info = PayuniPayment::encrypt( $encrypt_info );
 		$form_data      = array(
@@ -236,7 +234,6 @@ class PaymentRequest {
 			'EncryptInfo' => $encrypted_info,
 			'HashInfo'    => PayuniPayment::hash_info( $encrypted_info ),
 		);
-		PayuniPayment::log( 'form data:' . wc_print_r( $form_data, true ) );
 
 		$request_args = array(
 			'httpversion' => '1.1',
@@ -251,10 +248,10 @@ class PaymentRequest {
 		}
 
 		$response_body = wp_remote_retrieve_body( $response );
-		PayuniPayment::log( 'refund response body:' . wc_print_r( $response_body, true ) );
 
 		$result    = json_decode( $response_body, true );
 		$decrypted = PayuniPayment::decrypt( $result['EncryptInfo'] );
+		PayuniPayment::log( 'PAYUNi refund response: ' . PayuniPayment::get_loggable_payload( array_merge( is_array( $decrypted ) ? $decrypted : array(), array( 'Status' => $result['Status'] ?? '' ) ) ) );
 		if ( 'SUCCESS' === $result['Status'] ) {
 			/* translators: %1$s is the status, %2$s is the message, %3$s is the refund amount */
 			$order->add_order_note( sprintf( __( 'PAYUNi payment refund success. Status: %1$s, Message: %2$s, Refund Amount: %3$s', 'wpbr-payuni-payment' ), $result['Status'], $decrypted['Message'], $amount ) );
@@ -300,7 +297,7 @@ class PaymentRequest {
 			'MerTradeNo' => $payuni_order_no,
 			'Timestamp'  => time(),
 		);
-		PayuniPayment::log( 'query encrypt info:' . wc_print_r( $encrypt_info, true ) );
+		PayuniPayment::log( 'PAYUNi query request: ' . PayuniPayment::get_loggable_payload( $encrypt_info ) );
 
 		$encrypted_info = PayuniPayment::encrypt( $encrypt_info );
 
@@ -328,11 +325,10 @@ class PaymentRequest {
 		}
 
 		$response_body = wp_remote_retrieve_body( $response );
-		PayuniPayment::log( 'query response body:' . wc_print_r( $response_body, true ) );
 
 		$result    = json_decode( $response_body, true );
 		$decrypted = PayuniPayment::decrypt( $result['EncryptInfo'] );
-		PayuniPayment::log( 'query decrypted info:' . wc_print_r( $decrypted, true ) );
+		PayuniPayment::log( 'PAYUNi query response: ' . PayuniPayment::get_loggable_payload( array_merge( is_array( $decrypted ) ? $decrypted : array(), array( 'Status' => $result['Status'] ?? '' ) ) ) );
 
 		if ( 'SUCCESS' === $result['Status'] ) {
 			// Check if Result array exists and has data
@@ -379,15 +375,15 @@ class PaymentRequest {
 
 			if ( $add_note ) {
 				$order = wc_get_order( $woo_order_id );
-				/* translators:  %s is the decrypted result */
-				$order->add_order_note( sprintf( __( 'PAYUNi query succeed. Query result: %s', 'wpbr-payuni-payment' ), wc_print_r( $decrypted, true ) ) );
+				/* translators: %s is the query result summary (Status, Message, TradeStatus) */
+				$order->add_order_note( sprintf( __( 'PAYUNi query succeed. Query result: %s', 'wpbr-payuni-payment' ), PayuniPayment::get_loggable_payload( $decrypted, array( 'Status', 'Message', 'TradeStatus' ) ) ) );
 			}
 			PayuniPayment::log( 'PAYUNi query success. Status:' . $result['Status'] . ', Message:' . $decrypted['Message'] . ', Trade Status:' . $query_result['TradeStatus'] );
 			return $query_result;
 		} else {
 			if ( $add_note ) {
-				/* translators:  %s is the decrypted result */
-				$order->add_order_note( sprintf( __( 'PAYUNi query failed. Query result: %s', 'wpbr-payuni-payment' ), wc_print_r( $decrypted, true ) ) );
+				/* translators: %s is the query result summary (Status, Message, TradeStatus) */
+				$order->add_order_note( sprintf( __( 'PAYUNi query failed. Query result: %s', 'wpbr-payuni-payment' ), PayuniPayment::get_loggable_payload( $decrypted, array( 'Status', 'Message', 'TradeStatus' ) ) ) );
 			}
 			PayuniPayment::log( 'PAYUNi query failed. Status:' . $result['Status'] . ', Message:' . $decrypted['Message'] );
 			return false;

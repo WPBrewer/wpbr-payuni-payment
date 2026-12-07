@@ -77,7 +77,7 @@ class SettingsTab extends \WC_Settings_Page {
 				array(
 					'title'    => __( 'Debug Log', 'wpbr-payuni-payment' ),
 					'type'     => 'checkbox',
-					'default'  => 'yes',
+					'default'  => 'no',
 					'desc'     => __( 'Log PAYUNi payment message', 'wpbr-payuni-payment' ),
 					/* translators:  %s is the WooCommerce log page url */
 					'desc_tip' => sprintf( __( 'You Can find logs with source name <strong>wpbr-payuni-payment</strong> at <strong>WooCommerce -> Status -> Logs</strong>. %s', 'wpbr-payuni-payment' ), $this->get_log_link() ),

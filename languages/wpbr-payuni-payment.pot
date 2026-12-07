@@ -386,12 +386,12 @@ msgstr ""
 msgid "PAYUNi query returned SUCCESS but no order result found."
 msgstr ""
 
-#. translators:  %s is the decrypted result
+#. translators: %s is the query result summary (Status, Message, TradeStatus)
 #: src/Api/PaymentRequest.php:366
 msgid "PAYUNi query succeed. Query result: %s"
 msgstr ""
 
-#. translators:  %s is the decrypted result
+#. translators: %s is the query result summary (Status, Message, TradeStatus)
 #: src/Api/PaymentRequest.php:373
 msgid "PAYUNi query failed. Query result: %s"
 msgstr ""

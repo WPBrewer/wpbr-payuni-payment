@@ -57,7 +57,7 @@ class PaymentResponse {
 		$decrypted_info = $parsed['decrypted'];
 		$woo_order_id   = $order->get_id();
 
-		PayuniPayment::log( 'PAYUNi NotifyURL response decrypted:' . wc_print_r( $decrypted_info, true ) );
+		PayuniPayment::log( 'PAYUNi Notify received: ' . PayuniPayment::get_loggable_payload( $decrypted_info ) );
 
 		// 電子發票的通知.
 		if ( array_key_exists( 'InvoiceNo', $decrypted_info ) ) {
@@ -178,7 +178,7 @@ class PaymentResponse {
 		$decrypted_info = $parsed['decrypted'];
 		$woo_order_id   = $order->get_id();
 
-		PayuniPayment::log( 'PAYUNi ReturnURL response decrypted:' . wc_print_r( $decrypted_info, true ) );
+		PayuniPayment::log( 'PAYUNi Return received: ' . PayuniPayment::get_loggable_payload( $decrypted_info ) );
 
 		// Gateway error / decline (e.g. UPP02102 CVS amount not allowed) — note + save MerTradeNo, never mark paid.
 		if ( ! self::is_upp_success( $decrypted_info ) ) {

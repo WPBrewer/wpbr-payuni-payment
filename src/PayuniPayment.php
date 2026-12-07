@@ -697,6 +697,40 @@ class PayuniPayment {
 	}
 
 	/**
+	 * Summarize a PAYUNi payload for the log without payment or personal data.
+	 *
+	 * Only allow-listed fields are kept, so card data, payment codes, email and any field PAYUNi
+	 * adds later never reach the log. TradeNo is kept in full: it is not personal data, is already
+	 * saved on the order, and is needed to match PAYUNi records. Query results ("Result" rows)
+	 * are summarized the same way.
+	 *
+	 * @param mixed $data   Decrypted PAYUNi payload or request data.
+	 * @param array $fields Fields to keep. Defaults to the safe fields.
+	 *
+	 * @return string e.g. "Status=SUCCESS, MerTradeNo=123-1, TradeNo=1796613588107537189, TradeStatus=1".
+	 */
+	public static function get_loggable_payload( $data, $fields = array( 'Status', 'Message', 'MerTradeNo', 'TradeNo', 'TradeStatus', 'PaymentType', 'TradeAmt' ) ) {
+		if ( ! is_array( $data ) ) {
+			return '(none)';
+		}
+
+		$parts = array();
+		foreach ( $fields as $field ) {
+			if ( isset( $data[ $field ] ) && is_scalar( $data[ $field ] ) ) {
+				$parts[] = $field . '=' . $data[ $field ];
+			}
+		}
+
+		if ( isset( $data['Result'] ) && is_array( $data['Result'] ) ) {
+			foreach ( array_values( $data['Result'] ) as $index => $row ) {
+				$parts[] = sprintf( 'Result[%d]: {%s}', $index, self::get_loggable_payload( $row, $fields ) );
+			}
+		}
+
+		return $parts ? implode( ', ', $parts ) : '(none)';
+	}
+
+	/**
 	 * Handle scheduling/unscheduling of auto-cancellation based on order status.
 	 *
 	 * Hooked to `wpbr_payuni_on_order_status_updated`.

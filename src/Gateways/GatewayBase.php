@@ -305,8 +305,6 @@ abstract class GatewayBase extends \WC_Payment_Gateway {
 			$trade_status_key = PayuniPayment::get_order_meta_key( $order, OrderMeta::TRADE_STATUS );
 			$trade_status     = $order->get_meta( $trade_status_key );
 
-			PayuniPayment::log( 'imcompleete payment message: ' . $this->incomplete_payment_message );
-
 			if ( 'pending' === $order->get_status() || TradeStatus::PAID !== $trade_status ) {
 				if ( empty( $this->incomplete_payment_message ) ) {
 					$text = '<span class="payuni-incomplete-payment-message">' . esc_html__( 'We have received your order, but the payment is incompleted.', 'wpbr-payuni-payment' ) . '</span>';

@@ -375,13 +375,13 @@ msgstr "退款成功。狀態：%1$s，訊息：%2$s，退款金額：%3$s"
 msgid "PAYUNi query returned SUCCESS but no order result found."
 msgstr "PAYUNi 查詢返回 SUCCESS，但沒有訂單結果。"
 
-#. translators:  %s is the decrypted result
+#. translators: %s is the query result summary (Status, Message, TradeStatus)
 #: src/Api/PaymentRequest.php:366
 #, php-format
 msgid "PAYUNi query succeed. Query result: %s"
 msgstr "PAYUNi 查詢成功. 查詢結果: %s"
 
-#. translators:  %s is the decrypted result
+#. translators: %s is the query result summary (Status, Message, TradeStatus)
 #: src/Api/PaymentRequest.php:373
 #, php-format
 msgid "PAYUNi query failed. Query result: %s"

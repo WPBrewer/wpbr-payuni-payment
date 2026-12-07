@@ -210,9 +210,7 @@ class PaymentRequest {
 						'refund_amount' => $amount,
 					)
 				);
-			}	
-
-			PayuniPayment::log( 'refund url:' . $url );
+			}
 		} else {
 			return new \WP_Error(
 				'process_refund_request',
@@ -225,7 +223,7 @@ class PaymentRequest {
 			);
 		}
 
-		PayuniPayment::log( 'PAYUNi refund request: ' . PayuniPayment::get_loggable_payload( $encrypt_info ) );
+		PayuniPayment::log( sprintf( 'PAYUNi refund request (%s): %s', $test_mode ? 'sandbox' : 'production', PayuniPayment::get_loggable_payload( $encrypt_info ) ) );
 
 		$encrypted_info = PayuniPayment::encrypt( $encrypt_info );
 		$form_data      = array(
@@ -297,7 +295,7 @@ class PaymentRequest {
 			'MerTradeNo' => $payuni_order_no,
 			'Timestamp'  => time(),
 		);
-		PayuniPayment::log( 'PAYUNi query request: ' . PayuniPayment::get_loggable_payload( $encrypt_info ) );
+		PayuniPayment::log( sprintf( 'PAYUNi query request (%s): %s', $test_mode ? 'sandbox' : 'production', PayuniPayment::get_loggable_payload( $encrypt_info ) ) );
 
 		$encrypted_info = PayuniPayment::encrypt( $encrypt_info );
 
@@ -315,8 +313,7 @@ class PaymentRequest {
 			'body'        => $form_data,
 		);
 
-		$url = ( $test_mode ) ? 'https://sandbox-api.payuni.com.tw/api/trade/query' : 'https://api.payuni.com.tw/api/trade/query';
-		PayuniPayment::log( 'query url:' . $url );
+		$url      = ( $test_mode ) ? 'https://sandbox-api.payuni.com.tw/api/trade/query' : 'https://api.payuni.com.tw/api/trade/query';
 		$response = wp_remote_post( $url, $request_args );
 
 		if ( is_wp_error( $response ) ) {
